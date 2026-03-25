@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blood Connect System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            text-align: center;
+            color: white;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        button, input, select {
+            padding: 10px;
+            margin: 8px;
+            width: 85%;
+        }
+
+        button {
+            background: #ff416c;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .card {
+            background: #f1f1f1;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .blood {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🩸 Blood Connect System</h2>
+
+<button onclick="showSection('find')">Find Donor</button>
+<button onclick="showSection('donate')">Become Donor</button>
+
+<!-- FIND DONOR -->
+<div class="container" id="find">
+    <h3>🔍 Find Donor</h3>
+
+    <select id="searchBlood">
+        <option value="">Select Blood Group</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+    </select>
+
+    <input type="text" id="searchLocation" placeholder="Enter Location">
+
+    <button onclick="searchDonors()">Search</button>
+
+    <h4 id="count"></h4>
+    <div id="results"></div>
+</div>
+
+<!-- ADD DONOR -->
+<div class="container hidden" id="donate">
+    <h3>➕ Become a Donor</h3>
+
+    <input id="name" placeholder="Name">
+    <input id="phone" placeholder="Phone">
+    <input id="location" placeholder="Location">
+
+    <select id="blood">
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+    </select>
+
+    <button onclick="addDonor()">Register</button>
+</div>
+
+<script>
+let donors = JSON.parse(localStorage.getItem("donors")) || [
+    {name:"Rahul", blood:"A+", location:"Hyderabad", phone:"9876543210"},
+    {name:"Priya", blood:"B+", location:"Hyderabad", phone:"9123456780"},
+    {name:"Kiran", blood:"O-", location:"Bangalore", phone:"8888888888"}
+];
+
+// 🔁 Switch sections
+function showSection(section) {
+    document.getElementById("find").classList.add("hidden");
+    document.getElementById("donate").classList.add("hidden");
+
+    document.getElementById(section).classList.remove("hidden");
+}
+
+// 🔍 Search donors
+function searchDonors() {
+    let blood = document.getElementById("searchBlood").value;
+    let loc = document.getElementById("searchLocation").value.toLowerCase();
+
+    let results = document.getElementById("results");
+    results.innerHTML = "";
+
+    let filtered = donors.filter(d =>
+        (blood === "" || d.blood === blood) &&
+        (loc === "" || d.location.toLowerCase().includes(loc))
+    );
+
+    document.getElementById("count").innerText =
+        "Total Donors: " + filtered.length;
+
+    if (filtered.length === 0) {
+        results.innerHTML = "<p>No donors found</p>";
+        return;
+    }
+
+    filtered.forEach(d => {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <b>${d.name}</b><br>
+            Blood: <span class="blood">${d.blood}</span><br>
+            Location: ${d.location}<br>
+            📞 ${d.phone}
+        `;
+
+        results.appendChild(card);
+    });
+}
+
+// ➕ Add donor
+function addDonor() {
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+    let location = document.getElementById("location").value;
+    let blood = document.getElementById("blood").value;
+
+    if (!name || !phone || !location) {
+        alert("Fill all fields");
+        return;
+    }
+
+    donors.push({name, phone, location, blood});
+    localStorage.setItem("donors", JSON.stringify(donors));
+
+    alert("Donor Registered!");
+}
+</script>
+
+</body>
+</html>
